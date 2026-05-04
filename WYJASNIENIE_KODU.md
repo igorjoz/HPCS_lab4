@@ -33,11 +33,6 @@ int main(int argc, char **argv) {
     long limit = ins__args.arg;                 // Pobiera przekazany z argumentów pierwszy argument polecenia (limit np. 10000)
     long twin_primes_count = 0;                 // Zaczyna początkową konfigurację liczebnika aby zsumować finalnie trafienia par
 
-    struct timeval ins__tstart, ins__tstop;     // Tworzy odpowiednio zmienne czasowe aby przechować czas
-
-    // Start pomiaru czasu algorytmu (odpala to wątek 'master') 
-    gettimeofday(&ins__tstart, NULL);
-
     // KLAUZULA RÓWNOLEGŁA OPENMP
     // '#pragma omp parallel for' rozbija poniższą główną pętle automatycznie na wszystkie wątki podziałem pracy
     // KLAUZULA REDUCTON: 'reduction(+:twin_primes_count)' to specjalna funkcja. Gdyby jej nie było, dużo wątków by nadpisywało tą zmienną w tym samym czasie. Redukcja daje każdemu wątkowi prywatną kopię tej zmiennej "zero", sumując ją NA SAM KONIEC ze wszystkimi kopiami aby wynik był w pełni zgodny. 
@@ -49,17 +44,10 @@ int main(int argc, char **argv) {
             twin_primes_count++;                // Tak, prawda! Znaleziony został "bliźniak prime". Powiększamy zmienną pod aktualny wątek o +1!
         }
     }
-
-    // Oznacz zatrzymanie zegarka mierzącego proces 
-    // Po zamknięciu '#pragma' komenda OpenMP upewnia się by żaden z wątków nic już nie robił i poczekał (ang. barier) zanim odda czas do zewnątrz. 
-    gettimeofday(&ins__tstop, NULL);
     
     // Klasyczny display z C do przekazania wyniku użytkownikowi korzystając z `%ld` (long argument format) 
     printf("Wykryto %ld par liczb blizniaczych w zakresie do %ld.\n", twin_primes_count, limit);
     
-    // Gotowiec ułatwiający wypis do strukturalnego licznika mikrosekund napisanego przez wykładowce by wydrukować czas! 
-    ins__printtime(&ins__tstart, &ins__tstop, ins__args.marker);
-
     return 0; // Return sukces - zamknięcie bezpieczne aplikacji OpenMP.
 }
 ```

@@ -1,4 +1,4 @@
-#include "previous-lab-solution/utility.h"
+#include "utility.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <omp.h>
@@ -26,11 +26,6 @@ int main(int argc, char **argv) {
     long limit = ins__args.arg; 
     long twin_primes_count = 0;
 
-    struct timeval ins__tstart, ins__tstop;
-
-    // Start pomiaru czasu
-    gettimeofday(&ins__tstart, NULL);
-
     // Przetwarzanie równoległe OpenMP z uwzględnieniem redukcji i dynamicznego przydziału
     #pragma omp parallel for reduction(+:twin_primes_count) schedule(dynamic)
     for (long i = 3; i <= limit - 2; i += 2) {
@@ -38,12 +33,8 @@ int main(int argc, char **argv) {
             twin_primes_count++;
         }
     }
-
-    // Stop pomiaru czasu i wypisanie
-    gettimeofday(&ins__tstop, NULL);
     
     printf("Wykryto %ld par liczb blizniaczych w zakresie do %ld.\n", twin_primes_count, limit);
-    ins__printtime(&ins__tstart, &ins__tstop, ins__args.marker);
 
     return 0;
 }
